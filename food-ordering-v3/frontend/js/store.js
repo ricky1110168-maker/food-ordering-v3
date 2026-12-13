@@ -1,0 +1,11 @@
+const $=id=>document.getElementById(id),cart=new Map();let menu=[];
+const money=n=>"NT$ "+Number(n).toLocaleString("zh-TW");
+async function api(path,opts={}){const r=await fetch("/api"+path,{...opts,headers:{"Content-Type":"application/json"}});const j=await r.json();if(!r.ok||!j.success)throw Error(j.message||"發生錯誤");return j.data}
+function notice(t){$("notice").textContent=t}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function drawMenu(){$("menu-grid").innerHTML=menu.map(x=>`<article class="food"><div class="emoji">${esc(x.emoji)}</div><div style="flex:1"><small>${esc(x.category)}</small><h3>${esc(x.name)}</h3><div class="food-foot"><b>${money(x.price)}</b><button class="plus" data-add="${x.id}">＋</button></div></div></article>`).join("")}
+function drawCart(){let rows=[...cart].map(([id,q])=>({...menu.find(x=>x.id===id),quantity:q})).filter(x=>x.id);let count=rows.reduce((s,x)=>s+x.quantity,0),total=rows.reduce((s,x)=>s+x.price*x.quantity,0);$("nav-count").textContent=count;$("cart-total").textContent=money(total);$("cart-list").innerHTML=rows.length?rows.map(x=>`<div class="cart-row"><span>${esc(x.emoji)}</span><div class="cart-name"><b>${esc(x.name)}</b><br>${money(x.price)}</div><input type="number" min="1" max="99" value="${x.quantity}" data-q="${x.id}"><b>${money(x.price*x.quantity)}</b><button class="remove" data-remove="${x.id}">×</button></div>`).join(""):'<div class="empty">🧺<br>購物車目前是空的</div>'}
+document.addEventListener("click",e=>{if(e.target.dataset.add){let id=+e.target.dataset.add;cart.set(id,Math.min(99,(cart.get(id)||0)+1));drawCart()}if(e.target.dataset.remove){cart.delete(+e.target.dataset.remove);drawCart()}});
+document.addEventListener("change",e=>{if(e.target.dataset.q){cart.set(+e.target.dataset.q,Math.max(1,Math.min(99,+e.target.value||1)));drawCart()}});
+$("checkout").onsubmit=async e=>{e.preventDefault();try{let result=await api("/orders",{method:"POST",body:JSON.stringify({customer:$("customer").value.trim(),items:[...cart].map(([id,quantity])=>({id,quantity}))})});cart.clear();drawCart();$("customer").value="";notice(`訂單 #${result.order_id} 已送出，金額 ${money(result.total)}。`)}catch(err){notice(err.message)}};
+(async()=>{try{menu=await api("/menu");drawMenu();drawCart()}catch(e){notice(e.message)}})();

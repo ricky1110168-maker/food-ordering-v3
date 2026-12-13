@@ -1,0 +1,9 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>暖食堂｜管理後台</title><link rel="stylesheet" href="/css/admin.css"></head><body>
+<main class="wrap"><header><div><span class="eyebrow">RESTAURANT ADMIN</span><h1>暖食堂管理後台</h1><p>管理餐點、訂單與每日營業狀況</p></div><a href="/">← 回點餐頁</a></header>
+<section id="login" class="panel login"><h2>管理員登入</h2><p>請使用部署時設定的管理員帳號密碼。</p><form id="login-form"><input id="username" placeholder="管理員帳號" autocomplete="username" required><input id="password" type="password" placeholder="管理員密碼" autocomplete="current-password" required><button>登入後台</button></form><div id="login-msg"></div></section>
+<div id="admin-app" hidden>
+<div class="topline"><h2>營運總覽</h2><button id="logout" class="light">登出</button></div>
+<section class="stats"><article><small>今日訂單</small><b id="today-orders">0</b></article><article><small>今日營業額</small><b id="today-revenue">NT$ 0</b></article><article><small>累計訂單</small><b id="all-orders">0</b></article><article><small>累計營業額</small><b id="all-revenue">NT$ 0</b></article></section>
+<section class="panel"><div class="heading"><div><h2>餐點管理</h2><p>新增、修改價格、分類或下架餐點</p></div></div><form id="menu-form" class="menu-form"><input id="item-id" type="hidden"><input id="item-name" placeholder="餐點名稱" required><input id="item-price" type="number" min="0" placeholder="價格" required><input id="item-category" placeholder="分類（主餐／飲料）" required><input id="item-emoji" placeholder="圖示，例如 🍜" value="🍽️"><button>儲存餐點</button><button type="button" id="reset-menu" class="light">清空</button></form><div id="menu-admin" class="table-wrap"></div></section>
+<section class="panel"><h2>訂單管理</h2><p>可更新訂單進度或取消訂單</p><div id="orders-admin" class="table-wrap"></div></section></div>
+<div id="message" aria-live="polite"></div></main><script src="/js/admin.js"></script></body></html>
